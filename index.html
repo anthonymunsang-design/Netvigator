@@ -1675,4 +1675,234 @@
                     badge: '建議方案：基礎穩定',
                     title: '網上行寬頻 1000M 光纖寬頻',
                     desc: '適合 1 至 2 人日常瀏覽、睇片及一般上網，性價比高且連線穩定。',
-                    planValue: '網上行寬
+                    planValue: '網上行寬頻 1000M 光纖寬頻',
+                    targetAnchor: '#plans'
+                };
+
+                if (quizState.layout === 'multi' && (quizState.people === '5+' || quizState.usage === 'gaming' || quizState.usage === 'wfh')) {
+                    rec = {
+                        badge: '建議方案：全屋極速無死角',
+                        title: '網上行寬頻 2500M + Mesh Wi-Fi 全屋覆蓋',
+                        desc: '多裝置同時高用量加上兩房或以上／多主力牆間隔，建議 2500M 配搭 Mesh Wi-Fi 消除訊號盲點。',
+                        planValue: '網上行寬頻 + Wi-Fi 6/7 路由器組合',
+                        targetAnchor: '#plans'
+                    };
+                } else if (quizState.people === '5+' || quizState.usage === 'gaming' || quizState.usage === 'wfh') {
+                    rec = {
+                        badge: '建議方案：高速多工處理',
+                        title: '網上行寬頻 2500M 極速光纖寬頻',
+                        desc: '多人同時連線、WFH 視像會議或電競／4K 串流，2500M 頻寬更充裕，減少塞車及延遲。',
+                        planValue: '網上行寬頻 2500M 極速光纖寬頻',
+                        targetAnchor: '#plans'
+                    };
+                } else if (quizState.layout === 'multi') {
+                    rec = {
+                        badge: '建議方案：強化室內覆蓋',
+                        title: '網上行寬頻 1000M + Wi-Fi 6 路由器組合',
+                        desc: '日常上網用量適中，但單位有多間隔或舊 Router 訊號較弱，升級 Wi-Fi 6 路由器有助改善覆蓋。',
+                        planValue: '網上行寬頻 + Wi-Fi 6/7 路由器組合',
+                        targetAnchor: '#plans'
+                    };
+                } else if (quizState.people === '3-4') {
+                    rec = {
+                        badge: '建議方案：家庭主流之選',
+                        title: '網上行寬頻 1000M 光纖寬頻',
+                        desc: '一般 3 至 4 人家庭日常上網、串流影視及手機連線，1000M 光纖已可應付大部分日常需求。',
+                        planValue: '網上行寬頻 1000M 光纖寬頻',
+                        targetAnchor: '#plans'
+                    };
+                }
+
+                quizBadge.textContent = rec.badge;
+                quizTitle.textContent = rec.title;
+                quizDesc.textContent = rec.desc;
+                quizPlanLink.href = rec.targetAnchor;
+
+                const waMsg = `你好，我做咗「屋企網速需求建議小測試」，系統建議我揀「${rec.title}」（人數：${quizState.people}人，用途：${quizState.usage}，間隔：${quizState.layout}），想查詢網上行寬頻最新優惠。`;
+                quizWaLink.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waMsg)}`;
+
+                if (planSelect) {
+                    const matchedOption = Array.from(planSelect.options).find(opt => opt.value === rec.planValue);
+                    if (matchedOption) {
+                        planSelect.value = rec.planValue;
+                    }
+                }
+            }
+
+            quizButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const group = btn.getAttribute('data-quiz-group');
+                    const value = btn.getAttribute('data-value');
+
+                    quizState[group] = value;
+
+                    document.querySelectorAll(`.quiz-option-btn[data-quiz-group="${group}"]`).forEach(b => {
+                        b.classList.remove('selected');
+                    });
+                    btn.classList.add('selected');
+
+                    updateQuizRecommendation();
+                });
+            });
+
+            updateQuizRecommendation();
+
+            // 3. 屋苑類型篩選網上行寬頻計劃功能
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const planRows = document.querySelectorAll('#plansTableBody tr');
+            const filterBanner = document.getElementById('filterBanner');
+            const housingTypeSelect = document.getElementById('housingTypeSelect');
+
+            const housingLabels = {
+                all: '全部屋苑類型',
+                private: '私人屋苑',
+                hos: '居屋 / 夾屋',
+                public: '公共屋邨'
+            };
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const selectedHousing = btn.getAttribute('data-housing');
+
+                    filterBtns.forEach(b => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
+
+                    if (selectedHousing === 'all') {
+                        filterBanner.innerHTML = '目前顯示：<strong>全部屋苑類型</strong>參考優惠（點擊上方按鈕可切換公屋／居屋／私樓專屬月費）';
+                    } else {
+                        filterBanner.innerHTML = `目前顯示：<strong>${housingLabels[selectedHousing]}</strong>專屬參考月費及禮遇`;
+                        housingTypeSelect.value = housingLabels[selectedHousing];
+                    }
+
+                    planRows.forEach(row => {
+                        const supportedList = row.getAttribute('data-supported').split(',');
+                        if (supportedList.includes(selectedHousing)) {
+                            row.style.display = '';
+
+                            const priceTag = row.querySelector('.price-tag');
+                            const newPrice = row.getAttribute(`data-price-${selectedHousing}`);
+                            if (priceTag && newPrice) {
+                                priceTag.textContent = newPrice;
+                            }
+
+                            const perkCell = row.querySelector('.perk-cell');
+                            const newPerk = row.getAttribute(`data-perk-${selectedHousing}`);
+                            if (perkCell && newPerk) {
+                                perkCell.textContent = newPerk;
+                            }
+
+                            const waBtn = row.querySelector('.plan-wa-btn');
+                            const planName = waBtn.getAttribute('data-plan-name');
+                            const housingPrefix = selectedHousing === 'all' ? '' : `【${housingLabels[selectedHousing]}】`;
+                            const waText = `你好，我想查詢 ${housingPrefix}${planName} 優惠。`;
+                            waBtn.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(waText)}`;
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                });
+            });
+
+            // 同步更新 CSL 及 Now TV 表單選擇
+            const cslPlanSelect = document.getElementById('cslPlanSelect');
+            document.querySelectorAll('.csl-wa-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.getAttribute('data-csl-value');
+                    if (cslPlanSelect && val) {
+                        cslPlanSelect.value = val;
+                    }
+                });
+            });
+
+            const nowtvPlanSelect = document.getElementById('nowtvPlanSelect');
+            document.querySelectorAll('.nowtv-wa-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const val = btn.getAttribute('data-nowtv-value');
+                    if (nowtvPlanSelect && val) {
+                        nowtvPlanSelect.value = val;
+                    }
+                });
+            });
+
+            // 4. FAQ 手風琴摺疊功能
+            const faqItems = document.querySelectorAll('.faq-item');
+            faqItems.forEach(item => {
+                const btn = item.querySelector('.faq-question');
+                btn.addEventListener('click', () => {
+                    const isActive = item.classList.contains('active');
+                    
+                    faqItems.forEach(otherItem => {
+                        otherItem.classList.remove('active');
+                        otherItem.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+                    });
+
+                    if (!isActive) {
+                        item.classList.add('active');
+                        btn.setAttribute('aria-expanded', 'true');
+                    }
+                });
+            });
+
+            // 5. 聯絡表單提交後自動帶入資料並開啟 WhatsApp (54360188)
+            const inquiryForm = document.getElementById('inquiryForm');
+            const formFeedback = document.getElementById('formFeedback');
+
+            inquiryForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                const name = document.getElementById('userName').value.trim();
+                const phone = document.getElementById('userPhone').value.trim();
+                const housingType = document.getElementById('housingTypeSelect').value;
+                const estate = document.getElementById('estateName').value.trim();
+                const plan = document.getElementById('planSelect').value;
+                const cslPlan = document.getElementById('cslPlanSelect').value;
+                const nowtvPlan = document.getElementById('nowtvPlanSelect').value;
+                const note = document.getElementById('userNote').value.trim();
+
+                const messageLines = [
+                    '你好，我想透過「電訊一站式登記站」查詢以下計劃優惠：',
+                    `• 稱呼：${name}`,
+                    `• 聯絡電話：${phone}`
+                ];
+
+                if (plan && plan !== '暫不查詢家居寬頻') {
+                    messageLines.push(`• 網上行寬頻計劃：${plan}`);
+                    messageLines.push(`• 屋苑類型：${housingType}`);
+                    if (estate) {
+                        messageLines.push(`• 屋苑／大廈：${estate}`);
+                    }
+                }
+
+                if (cslPlan && cslPlan !== '暫不查詢 CSL 流動計劃') {
+                    messageLines.push(`• CSL 流動計劃：${cslPlan}`);
+                }
+
+                if (nowtvPlan && nowtvPlan !== '暫不查詢 Now TV 睇波計劃') {
+                    messageLines.push(`• Now TV 睇波計劃：${nowtvPlan}`);
+                }
+
+                if (note) {
+                    messageLines.push(`• 備註：${note}`);
+                }
+
+                const encodedText = encodeURIComponent(messageLines.join('\n'));
+                const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedText}`;
+
+                formFeedback.innerHTML = `
+                    ✅ 已為你整理查詢資料！如果未自動開啟 WhatsApp，請按以下按鈕直接傳送：<br>
+                    <a href="${whatsappUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+                        💬 立即開啟 WhatsApp 傳送俾 5436 0188
+                    </a>
+                `;
+                formFeedback.style.display = 'block';
+
+                window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+            });
+        });
+    </script>
+</body>
+</html>
